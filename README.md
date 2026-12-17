@@ -1,27 +1,41 @@
 # Final Stretch
 
-*Destiny · A personal study app for the last 48 hours before finals.*
+**Destiny · A local-first study workspace with a 3D question map.**
 
-![Desktop demo showing the media shelf, a sample question, the 3D question map and the progress rail](screenshots/desktop.png)
+I built Final Stretch for my coursework so I could work through a question, check the source, and pick up where I left off in one place. The app combines active recall, timed practice, and a reference library for video and PDFs.
 
-## What I built
+![Final Stretch desktop workspace with a media shelf, sample question, wireframe question map, and progress rail](screenshots/desktop.png)
 
-Final Stretch brings active recall, timed practice, and reference material into one browser workspace. I could write an answer, check it against a reference, then go back to a question I needed to revisit. The thin rail along the bottom is both a progress view and a way to jump between questions.
+*Running application with a sample question and demo artwork.*
 
-I built the interface with HTML, CSS, and JavaScript. The 3D wireframe uses Three.js and GLSL, with a short GSAP animation that follows the question you hover or focus.
+## Design
 
-## Why I built it
+I wanted the question and the answer field to hold the screen. An earlier version gave every question a boxed tile and a permanent label. At a 1440 × 790 desktop viewport, I cut the footer from 114 px to 58 px. The result is a thin, navigable scale. The current question stays marked, and hover or keyboard focus brings up the detail. The narrow layout keeps more labels visible for touch.
 
-I wanted a place to study in the days before finals without bouncing between a practice paper, a video, and an answer sheet. The project had a short useful life as a study tool. After finals, I wanted something I could take apart to understand how the interface, state, and animation fit together.
+The orange scan is part of that navigation. When a question is previewed, the wireframe turns and the scan lights up the corresponding point in the volume. It settles once the change is shown.
 
-## What the project taught me
-
-- **Give motion a job.** The scan shows which question the rail points to and settles when you stop moving through it.
-- **Make progress portable.** Browser storage keeps a draft across reloads, and a JSON export lets the learner carry it to another browser or local address.
-- **Design the quiet state first.** The desktop rail keeps details close at hand. On touch screens, more of the labels stay visible because there is no hover.
+<details>
+<summary>Watch the question map scan</summary>
+<br>
+<img src="screenshots/question-scan.gif" width="356" alt="An orange scan crosses a wireframe volume and illuminates the selected question among the particles">
+<br>
+<sub>Frames captured from the app’s WebGL renderer.</sub>
+</details>
 
 | Question map | Mobile layout |
 | --- | --- |
-| <img src="screenshots/question-map.png" width="356" alt="Orange particles and a scan plane inside the question-map wireframe"> | <img src="screenshots/mobile.png" width="240" alt="The study view on mobile with a sample question and a two-row progress rail"> |
+| <img src="screenshots/question-map.png" width="356" alt="Close-up of the orange scan and particle filaments inside the wireframe question map"> | <img src="screenshots/mobile.png" width="240" alt="Mobile study view with a sample question and a two-row progress rail"> |
 
-*Screenshots from the running app with a sample question and demo artwork.*
+## Implementation
+
+- **Rendering.** Three.js buffer geometry holds the question points and particle filaments. GLSL uniforms carry the selected question and scan phase. A GSAP timeline updates those values and redraws the scene during the transition. A static canvas covers reduced motion and WebGL fallback.
+- **Study state.** JavaScript modules separate drafts, recall ratings, and mock exam state from the UI. The browser keeps progress in localStorage. JSON backups are validated and previewed before import, so a browser or origin change can be tested without touching the original record.
+- **Local delivery.** The Node.js and esbuild workflow packages the app with local assets. The development server supports byte ranges for seeking in lecture videos. The baseline passed 23 study-engine tests. Browser checks covered draft recovery, backup transfer across origins, and media seeking.
+
+## How I worked
+
+I used Codex for implementation and iteration, with Impeccable as a design reference. My focus was defining what the workspace should do and editing it down after seeing it in use. The GitHub CLI and GitHub Actions supported versioned checkpoints and source checks. The app runs locally and this repository documents the design with demo content.
+
+Final Stretch is also a parallel design experiment for [Academic OS](https://github.com/DaylinJ/academic-os-case-study), my broader coursework planning project. Here I could explore the study session itself, especially how much progress information belongs in view while someone is trying to answer a question. That’s the part I want to carry forward.
+
+The sparse markings and monochrome surfaces take cues from Shawn Lukas’s [Blocks](https://blocks.shawnlukas.com/). [Festina](https://festina.vc/) was a reference for pairing a restrained layout with a single 3D focal point.
